@@ -1,0 +1,114 @@
+version: "v0.4"
+
+project:
+  name: "Covering the circle with random arcs: Shepp's theorem (Erdős problem 526)"
+  description: >-
+    Arcs of lengths a_0, a_1, a_2, ... are placed on a circle of length 1 with independent, uniformly random centres. Dvoretzky asked for which
+    lengths the arcs cover the whole circle with probability 1 (Erdős problem 526), and L. A. Shepp answered the question in 1972. This
+    formalization proves Shepp's theorem for real lengths below 1. The circle is covered with probability 1 if and only if the integral over
+    t in (0, 1/4) of exp(sum over n of max(a_n - t, 0)) is infinite. If b_0 >= b_1 >= ... lists the positive lengths in nonincreasing order, this
+    holds if and only if the series of exp(b_0 + ... + b_n) / (n+1)^2 diverges. Under the hypotheses of the problem (a_n >= 0, a_n -> 0, the a_n
+    not summable) such a list exists. The theorem and the strategy of the proof are classical. An earlier Lean proof of the version on covering
+    every point infinitely often is in plby/lean-proofs, and this formalization is not independent of it (see related_formalizations).
+  authors:
+    - "Dominik Opwis"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Dominik Opwis"
+
+classification:
+  arxiv: ["math.PR"]
+  msc2020: ["60D05"]
+
+sources:
+  - title: "Covering the circle with random arcs"
+    authors: ["L. A. Shepp"]
+    id: "https://doi.org/10.1007/BF02789327"
+    location: "Israel Journal of Mathematics 11 (1972), 328-345"
+    type: paper
+    relationship: formalizes
+    note: >-
+      The theorem is Shepp's. The AI agents did not consult the paper. The proof follows the classical probabilistic route as the agents knew it,
+      with the argument described in the README.
+    author_endorsement: n/a
+  - title: "On covering a circle by randomly placed arcs"
+    authors: ["Aryeh Dvoretzky"]
+    location: "Proceedings of the National Academy of Sciences of the USA 42 (1956), 199-203"
+    type: paper
+    relationship: background
+    note: "Origin of the covering problem. Not consulted by the AI agents."
+  - title: "Erdős problem 526"
+    id: "https://www.erdosproblems.com/526"
+    type: other
+    relationship: background
+    note: "States the problem under the hypotheses a_n >= 0, a_n -> 0 and divergent sum, and records Shepp's series criterion as the solution."
+  - title: "Some Random Series of Functions"
+    authors: ["Jean-Pierre Kahane"]
+    location: "2nd edition, Cambridge University Press, 1985, chapter 11"
+    type: book
+    relationship: background
+    note: "Textbook account of random covering. Not consulted directly; the outline was written from an AI agent's knowledge of it."
+
+related_formalizations:
+  - id: "https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos526.lean"
+    relationship: other
+    note: >-
+      Earlier Lean proof of Shepp's theorem (formal authors listed there: Codex and GPT-5.6 Sol). The present formalization is not independent of it.
+      The AI agent that wrote the paper outline had read this code, which has no licence. The agent that wrote the present Lean worked from the
+      outline and did not open it, and no code was copied. Both use the same classical strategy, the same integral and the same correlation
+      induction. The comparison of the integral with the series is a different argument (cutting the integral at the lengths and summing by parts,
+      instead of a discrete Hardy inequality and Jensen's inequality). The public theorems there concern covering every point infinitely often;
+      their internal lemmas also give covering at least once from the integral for short arcs. The theorems here concern covering at least once for
+      any lengths below 1 and include the integral criterion.
+  - id: "https://github.com/google-deepmind/formal-conjectures/pull/7076"
+    relationship: other
+    note: >-
+      Open pull request that states the problem without a proof of covering at least once. Its theorem `erdos_526` follows from
+      `Shepp.cover_iff_not_summable`, checked in Lean against commit cd455ae147eb; the check is on the branch `formal-conjectures`.
+  - id: "https://github.com/google-deepmind/formal-conjectures/pull/6323"
+    relationship: other
+    note: >-
+      Open pull request that states the problem without a proof of covering at least once. Its theorem `erdos_526`, stated over an arbitrary
+      probability space, follows from `Shepp.cover_iff_not_summable` and `Shepp.isOpen_cover`, checked in Lean against commit 8b47dae57ae0; the
+      check is on the branch `formal-conjectures`.
+  - id: "https://github.com/facebookresearch/atlas-lean/blob/869a85508ca793a804f62285b412b94760cec605/WantedExt/Probability/RandomArcCoveringErdosProblem526Wanted.lean"
+    relationship: other
+    note: "Statement of the problem without proof. Its arcs are given by their left endpoint; the correspondence with centred arcs is not checked here."
+
+status:
+  scope: >-
+    The four compared statements are proved from Mathlib. They concern open arcs with independent uniform centres and lengths below 1. When a
+    criterion fails they say that the covering probability is not 1, not that it is 0. Covering every point infinitely often is not stated.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+fidelity:
+  divergences: >-
+    The problem assumes a_n >= 0, a_n -> 0 and a divergent sum. The two criteria need none of these once the positive lengths are listed in
+    nonincreasing order, but they do need a_n < 1, which the problem does not state: an arc longer than the circle covers it alone. The series is
+    indexed from 0, as the sum over n >= 0 of exp(b_0 + ... + b_n) / (n+1)^2. The upper limit 1/4 of the integral is a convenient fixed number.
+    Arcs are open.
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5", "Claude Sonnet 5.5"]
+      framework: "Claude Code (T3 Code)"
+      tool_setup: >-
+        One Claude Opus 5.5 agent wrote a paper outline after reading plby's formalization and from its knowledge of the classical argument. A second
+        Claude Opus 5.5 agent proved the theorem in Lean from the outline. Claude Sonnet 5.5 wrote the compared statements and assembled the
+        repository. With the Lean files of commit 7460801 (Lean 4.35.0), `lake comparator` accepts the solution, and gruszka (commit 340e165) and
+        nano-lean (commit a9f57bb) accept a lean4export v4.35.0 export of the four compared theorems and reject a copy of the export in which one
+        theorem has the type of another.
+      cost:
+        wall_time: "about 1 hour for the outline and the Lean proof"
+        spend_usd: "subscription-based"
+        hardware: "one 16-thread desktop with 32 GB RAM for Lean"
+      prompting_notes: "The human asked for this part of an unlicensed formalization to be proved anew, and directed the work in conversation."
+  spend_usd: "subscription-based"
+  notes: "No human mathematician has reviewed the argument or the Lean code. The human maintainer directed the work and is responsible for the submission."
+
+review:
+  status: "unchecked"
+  notes: "No human review."
