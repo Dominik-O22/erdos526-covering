@@ -1,6 +1,6 @@
 name = "Shepp"
 version = "0.1.0"
-defaultTargets = ["Shepp526", "Challenge", "Solution"]
+defaultTargets = ["Shepp526", "Challenge", "Solution", "FormalConjecturesBridge"]
 
 [leanOptions]
 autoImplicit = false
@@ -21,3 +21,7 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "FormalConjecturesBridge"
+roots = ["FormalConjecturesBridge"]
