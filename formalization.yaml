@@ -8,8 +8,9 @@ project:
     formalization proves Shepp's theorem for real lengths below 1. The circle is covered with probability 1 if and only if the integral over
     t in (0, 1/4) of exp(sum over n of max(a_n - t, 0)) is infinite. If b_0 >= b_1 >= ... lists the positive lengths in nonincreasing order, this
     holds if and only if the series of exp(b_0 + ... + b_n) / (n+1)^2 diverges. Under the hypotheses of the problem (a_n >= 0, a_n -> 0, the a_n
-    not summable) such a list exists. The theorem and the strategy of the proof are classical. An earlier Lean proof of the version on covering
-    every point infinitely often is in plby/lean-proofs, and this formalization is not independent of it (see related_formalizations).
+    not summable) such a list exists. The theorem and the strategy of the proof are classical. plby/lean-proofs has an earlier Lean proof of
+    Shepp's theorem, stated for covering every point infinitely often, and this formalization is not independent of it (see
+    related_formalizations).
   authors:
     - "Dominik Opwis"
   license: "Apache-2.0"
@@ -51,26 +52,28 @@ sources:
 
 related_formalizations:
   - id: "https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos526.lean"
-    relationship: other
+    relationship: builds-on
     note: >-
       Earlier Lean proof of Shepp's theorem (formal authors listed there: Codex and GPT-5.6 Sol). The present formalization is not independent of it.
-      The AI agent that wrote the paper outline had read this code, which has no licence. The agent that wrote the present Lean worked from the
-      outline and did not open it, and no code was copied. Both use the same classical strategy, the same integral and the same correlation
-      induction. The comparison of the integral with the series is a different argument (cutting the integral at the lengths and summing by parts,
-      instead of a discrete Hardy inequality and Jensen's inequality). The public theorems there concern covering every point infinitely often;
-      their internal lemmas also give covering at least once from the integral for short arcs. The theorems here concern covering at least once for
-      any lengths below 1 and include the integral criterion.
+      The compared statements follow its definitions (the probability model, the condition on the ordered list and the form of the series) and were
+      written after reading them. The AI agent that wrote the paper outline had read this code, which has no licence. The agent that wrote the proof
+      in Lean worked from the outline and did not open it, and no proof code was copied. Both proofs use the same classical strategy, the same
+      integral and the same correlation induction. The comparison of the integral with the series is a different argument (cutting the integral at
+      the lengths and summing by parts, instead of a discrete Hardy inequality and Jensen's inequality). The public theorems there concern covering
+      every point infinitely often. Its internal lemmas already prove both directions for covering at least once with arcs of length at most 1/4:
+      from the integral when the squares of the lengths have a finite sum, and separately for nonincreasing lengths when the sum is infinite. The
+      theorems here state the integral criterion for any lengths below 1, with no order, sign or limit condition.
   - id: "https://github.com/google-deepmind/formal-conjectures/pull/7076"
     relationship: other
     note: >-
       Open pull request that states the problem without a proof of covering at least once. Its theorem `erdos_526` follows from
-      `Shepp.cover_iff_not_summable`, checked in Lean against commit cd455ae147eb; the check is on the branch `formal-conjectures`.
+      `Shepp.cover_iff_not_summable`, checked against commit cd455ae147eb in FormalConjecturesBridge.lean of this repository.
   - id: "https://github.com/google-deepmind/formal-conjectures/pull/6323"
     relationship: other
     note: >-
       Open pull request that states the problem without a proof of covering at least once. Its theorem `erdos_526`, stated over an arbitrary
-      probability space, follows from `Shepp.cover_iff_not_summable` and `Shepp.isOpen_cover`, checked in Lean against commit 8b47dae57ae0; the
-      check is on the branch `formal-conjectures`.
+      probability space, follows from `Shepp.cover_iff_not_summable` and `Shepp.isOpen_cover`, checked against commit 8b47dae57ae0 in
+      FormalConjecturesBridge.lean of this repository.
   - id: "https://github.com/facebookresearch/atlas-lean/blob/869a85508ca793a804f62285b412b94760cec605/WantedExt/Probability/RandomArcCoveringErdosProblem526Wanted.lean"
     relationship: other
     note: "Statement of the problem without proof. Its arcs are given by their left endpoint; the correspondence with centred arcs is not checked here."
@@ -85,10 +88,11 @@ status:
 
 fidelity:
   divergences: >-
-    The problem assumes a_n >= 0, a_n -> 0 and a divergent sum. The two criteria need none of these once the positive lengths are listed in
-    nonincreasing order, but they do need a_n < 1, which the problem does not state: an arc longer than the circle covers it alone. The series is
-    indexed from 0, as the sum over n >= 0 of exp(b_0 + ... + b_n) / (n+1)^2. The upper limit 1/4 of the integral is a convenient fixed number.
-    Arcs are open.
+    The problem assumes a_n >= 0, a_n -> 0 and a divergent sum. The integral criterion needs none of these, and the series criterion needs none of
+    them once the positive lengths are listed in nonincreasing order. Such a list exists only if infinitely many lengths are positive, which the
+    hypotheses of the problem guarantee. Both criteria assume a_n < 1, which the problem does not state. A bound of this kind is necessary, since an
+    arc longer than the circle covers it alone; an arc of length exactly 1, which misses a single point, is not treated. The series is indexed from
+    0, as the sum over n >= 0 of exp(b_0 + ... + b_n) / (n+1)^2. The upper limit 1/4 of the integral is a convenient fixed number. Arcs are open.
 
 automation:
   methods:
@@ -98,17 +102,21 @@ automation:
       tool_setup: >-
         One Claude Opus 5.5 agent wrote a paper outline after reading plby's formalization and from its knowledge of the classical argument. A second
         Claude Opus 5.5 agent proved the theorem in Lean from the outline. Claude Sonnet 5.5 wrote the compared statements and assembled the
-        repository. With the Lean files of commit 7460801 (Lean 4.35.0), `lake comparator` accepts the solution, and gruszka (commit 340e165) and
+        repository. With the Lean files of commit a4381e2 (Lean 4.35.0), `lake comparator` accepts the solution, and gruszka (commit 340e165) and
         nano-lean (commit a9f57bb) accept a lean4export v4.35.0 export of the four compared theorems and reject a copy of the export in which one
         theorem has the type of another.
       cost:
         wall_time: "about 1 hour for the outline and the Lean proof"
         spend_usd: "subscription-based"
         hardware: "one 16-thread desktop with 32 GB RAM for Lean"
-      prompting_notes: "The human asked for this part of an unlicensed formalization to be proved anew, and directed the work in conversation."
+      prompting_notes: >-
+        The human asked for a new Lean proof, without reusing code, of a result that an unlicensed formalization (plby/lean-proofs) already proves,
+        and directed the work in conversation.
   spend_usd: "subscription-based"
   notes: "No human mathematician has reviewed the argument or the Lean code. The human maintainer directed the work and is responsible for the submission."
 
 review:
-  status: "unchecked"
-  notes: "No human review."
+  status: "agent-reviewed"
+  notes: >-
+    A separate Claude Opus 5.5 agent reviewed the compared statements, the README and this file against the Lean and against plby's code. It found
+    no fault in what the Lean states and several faults of wording and provenance in the text, which are corrected. No human review.
