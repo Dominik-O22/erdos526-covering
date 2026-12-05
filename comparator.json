@@ -1,0 +1,11 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Shepp.isOpen_cover",
+    "Shepp.cover_iff_integral_eq_top",
+    "Shepp.exists_antitone_rearrangement",
+    "Shepp.cover_iff_not_summable"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
